@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Ponto de Venda - {{ super() }}{% endblock %}
+
+{% block content %}
+<div id="pos-data" 
+     data-produtos='{{ produtos_json | tojson | safe }}'
+     data-clientes='{{ clientes_json | tojson | safe }}'
+     data-promocoes='{{ promocoes_json | tojson | safe }}'>
+</div>
+
+<div class="mb-6">
+    <h1 class="font-semibold text-3xl text-gray-900">
+        <i class="fas fa-cash-register text-dondoca-pink"></i> Ponto de Venda (POS)
+    </h1>
+</div>
+
+<form id="form-pos" method="POST" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-lg space-y-6">
+        
+        <section>
+            <h3 class="text-xl font-semibold mb-3 border-b pb-2">1. Cliente</h3>
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-user text-gray-400"></i>
+                <input type="text" id="cliente-search" placeholder="Buscar cliente (Nome ou CPF)..." class="border p-2 rounded w-full focus:ring-dondoca-pink focus:border-dondoca-pink">
+                
+                <input type="hidden" id="cliente-id" name="cliente_id">
+                
+                <button type="button" id="btn-consumidor-final" class="bg-gray-200 text-gray-700 p-2 rounded hover:bg-gray-300 text-sm font-medium">
+                    Consumidor Final
+                </button>
+            </div>
+            <div id="cliente-search-results" class="relative"></div>
+            <p id="cliente-selecionado" class="mt-2 text-lg font-bold text-dondoca-pink"></p>
+        </section>
+
+        <section>
+            <h3 class="text-xl font-semibold mb-3 border-b pb-2">2. Adicionar Produtos</h3>
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-search text-gray-400"></i>
+                <input type="text" id="produto-search" placeholder="Buscar produto (Nome ou SKU)..." class="border p-2 rounded w-full focus:ring-dondoca-pink focus:border-dondoca-pink">
+            </div>
+            <div id="produto-search-results" class="relative"></div>
+        </section>
+
+        <section>
+            <h3 class="text-xl font-semibold mb-3 border-b pb-2">3. Itens na Venda</h3>
+            <div id="carrinho-itens" class="space-y-2 max-h-64 overflow-y-auto pr-2">
+                <p id="carrinho-vazio" class="text-gray-500 text-center p-4">O carrinho está vazio.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="lg:col-span-1 bg-white p-6 rounded-lg shadow-lg h-fit space-y-4">
+        <h2 class="text-2xl font-bold text-gray-800">Total da Venda</h2>
+        
+        <section class="border-b pb-4">
+            <h3 class="text-xl font-semibold mb-3">4. Aplicar Desconto/Promoção</h3>
+            
+            <div>
+                <label for="promo-select" class="block text-sm font-medium text-gray-700">Promoções Ativas</label>
+                <select id="promo-select" class="mt-1 border p-2 rounded w-full focus:ring-dondoca-pink focus:border-dondoca-pink">
+                    <option value="nenhuma">-- Sem Promoção --</option>
+                    </select>
+            </div>
+            
+            {% if current_user.role == 'Dona' %}
+            <div class="mt-2">
+                <label for="desconto-manual" class="block text-sm font-medium text-gray-700">Desconto Manual (R$)</label>
+                <input type="number" id="desconto-manual" placeholder="R$ 0,00" step="0.01" min="0" 
+                       class="mt-1 border p-2 rounded w-full focus:ring-dondoca-pink focus:border-dondoca-pink">
+            </div>
+            {% endif %}
+        </section>
+
+        <div class="space-y-2">
+            <div class="flex justify-between items-center text-lg">
+                <span class="text-gray-600">Subtotal (Bruto):</span>
+                <span id="total-subtotal" class="font-semibold text-gray-800">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between items-center text-lg">
+                <span class="text-gray-600">Descontos:</span>
+                <span id="total-descontos" class="font-semibold text-red-600">- R$ 0,00</span>
+            </div>
+            <hr>
+            <div class="flex justify-between items-center text-3xl">
+                <span class="font-bold text-gray-900">TOTAL:</span>
+                <span id="total-final" class="font-bold text-green-600">R$ 0,00</span>
+            </div>
+        </div>
+
+        <section class="border-t pt-4">
+            <h3 class="text-xl font-semibold mb-3">5. Forma de Pagamento</h3>
+            <div class="grid grid-cols-3 gap-2">
+                <label class="block cursor-pointer">
+                    <input type="radio" name="payment-method" value="PIX" class="sr-only" required>
+                    <span class="payment-option w-full text-center block p-3 rounded-lg bg-gray-100 border border-gray-300 hover:border-dondoca-pink">
+                        <i class="fas fa-qrcode"></i> PIX
+                    </span>
+                </label>
+                <label class="block cursor-pointer">
+                    <input type="radio" name="payment-method" value="Dinheiro" class="sr-only" required>
+                    <span class="payment-option w-full text-center block p-3 rounded-lg bg-gray-100 border border-gray-300 hover:border-dondoca-pink">
+                        <i class="fas fa-money-bill-wave"></i> Dinheiro
+                    </span>
+                </label>
+                <label class="block cursor-pointer">
+                    <input type="radio" name="payment-method" value="Cartão" class="sr-only" required>
+                    <span class="payment-option w-full text-center block p-3 rounded-lg bg-gray-100 border border-gray-300 hover:border-dondoca-pink">
+                        <i class="fas fa-credit-card"></i> Cartão
+                    </span>
+                </label>
+            </div>
+            <style>
+                input:checked + .payment-option {
+                    background-color: #E73A8E; color: white; border-color: #C02A72; font-weight: bold;
+                }
+            </style>
+        </section>
+
+        <input type="hidden" id="carrinho-json" name="carrinho_json">
+        <input type="hidden" id="valor-bruto" name="valor_bruto">
+        <input type="hidden" id="valor-desconto" name="valor_desconto">
+        <input type="hidden" id="valor-final" name="valor_final">
+        <input type="hidden" id="forma-pagamento" name="forma_pagamento"> 
+        
+        <button type="submit" id="btn-finalizar-venda" class="w-full bg-green-600 text-white p-4 rounded-lg shadow-md hover:bg-green-700 transition duration-150 font-extrabold text-xl">
+            <i class="fas fa-check-circle"></i> Finalizar Venda
+        </button>
+    </div>
+
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pos.js') }}" defer></script>
+{% endblock %}

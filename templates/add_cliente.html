@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Adicionar Cliente - {{ super() }}{% endblock %}
+
+{% block content %}
+<h2 class="text-3xl font-bold mb-6 text-green-700">
+    <i class="fas fa-user-plus"></i> Novo(a) Cliente
+</h2>
+
+<form method="POST" class="bg-white p-6 rounded-lg shadow-xl max-w-lg mx-auto">
+    {{ form.hidden_tag() }}
+    
+    <div class="mb-4">
+        <label class="block mb-2 font-bold text-gray-700">{{ form.nome.label }}<span class="text-red-500">*</span>:</label>
+        {{ form.nome(class="border p-2 rounded w-full", required=True, placeholder="Nome completo da cliente") }}
+        {% for error in form.nome.errors %}<span class="text-red-500 text-sm block">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="mb-4">
+        <label class="block mb-2 font-bold text-gray-700">{{ form.telefone.label }}:</label>
+        {{ form.telefone(class="border p-2 rounded w-full", placeholder="Ex: (75) 99166-7346") }}
+        {% for error in form.telefone.errors %}<span class="text-red-500 text-sm block">{{ error }}</span>{% endfor %}
+    </div>
+    
+    <div class="mb-4">
+        <label class="block mb-2 font-bold text-gray-700">{{ form.cpf.label }}:</label>
+        {{ form.cpf(class="border p-2 rounded w-full", placeholder="Ex: 123.456.789-00") }}
+        {% for error in form.cpf.errors %}<span class="text-red-500 text-sm block">{{ error }}</span>{% endfor %}
+    </div>
+    
+    <div class="mb-6">
+        <label class="block mb-2 font-bold text-gray-700">{{ form.tipo.label }}:</label>
+        {{ form.tipo(class="border p-2 rounded w-full") }}
+        {% for error in form.tipo.errors %}<span class="text-red-500 text-sm block">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="flex items-center justify-between mt-6">
+        {{ form.submit(class="bg-green-600 text-white p-3 rounded-lg shadow-md hover:bg-green-700 transition duration-150 font-semibold cursor-pointer") }}
+        <a href="{{ url_for('clientes') }}" class="text-gray-600 hover:text-gray-800 border border-gray-300 p-3 rounded-lg transition duration-150">
+            Cancelar
+        </a>
+    </div>
+</form>
+{% endblock %}

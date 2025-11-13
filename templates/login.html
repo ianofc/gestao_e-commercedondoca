@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    
+    <title>Gestão Dondoca - Login</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono&amp;display=swap" rel="stylesheet" />
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-gradient-to-r from-[#363636] to-[#1C1C1C]">
+    
+    <div class="max-w-5xl w-full shadow-lg flex rounded-lg overflow-hidden relative z-10 flex-col md:flex-row">
+        
+        <div class="w-full md:w-1/2 bg-pink-600 flex flex-col items-center justify-center p-12 space-y-6 text-center">
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="w-full max-w-md space-y-2"> 
+                    {% for category, message in messages %}
+                        {% set bg_color = 'bg-yellow-300 text-yellow-800' %}
+                        {% if category == 'danger' %}
+                            {% set bg_color = 'bg-red-200 border-red-500 text-red-700' %}
+                        {% elif category == 'success' %}
+                            {% set bg_color = 'bg-green-200 border-green-500 text-green-700' %}
+                        {% endif %}
+                        <div class="border {{ bg_color }} p-3 rounded-lg" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            <h2 class="text-white text-3xl md:text-4xl font-extrabold tracking-widest">
+                GESTÃO DONDOCA
+            </h2>
+            <h3 class="text-yellow-300 text-xl md:text-2xl font-semibold tracking-wide">
+                Preço Único, Estilo Infinito
+            </h3>
+            
+            <form method="POST" class="w-full max-w-md space-y-6">
+                {{ form.hidden_tag() }}
+
+                <div>
+                    {{ form.username.label(class="block text-sm font-medium text-white text-left mb-1") }}
+                    {{ form.username(
+                        class="w-full py-3 px-6 rounded-full text-center text-sm md:text-base font-normal tracking-widest placeholder-white placeholder-opacity-70 bg-pink-600 border border-white text-white focus:outline-none focus:ring-2 focus:ring-white",
+                        placeholder="Nome da Funcionária"
+                    ) }}
+                    {% for error in form.username.errors %}
+                        <span class="text-yellow-300 text-sm font-bold block mt-1">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div>
+                    {{ form.password.label(class="block text-sm font-medium text-white text-left mb-1") }}
+                    {{ form.password(
+                        class="w-full py-3 px-6 rounded-full text-center text-sm md:text-base font-normal tracking-widest placeholder-white placeholder-opacity-70 bg-pink-600 border border-white text-white focus:outline-none focus:ring-2 focus:ring-white",
+                        placeholder="● ● ● ● ● ● ● ●"
+                    ) }}
+                    {% for error in form.password.errors %}
+                        <span class="text-yellow-300 text-sm font-bold block mt-1">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="flex justify-start text-sm text-white font-normal tracking-wide">
+                    <label class="flex items-center space-x-2">
+                        {{ form.remember(class="w-4 h-4 border border-white rounded-sm bg-pink-600 text-pink-600 focus:ring-white") }}
+                        <span>
+                            Lembrar-me
+                        </span>
+                    </label>
+                </div>
+                
+                {{ form.submit(
+                    class="w-full bg-white py-3 rounded-full text-pink-600 font-extrabold tracking-widest hover:bg-gray-200 transition cursor-pointer"
+                ) }}
+                
+                <a href="{{ url_for('register') }}" class="w-full bg-pink-800 py-3 rounded-full text-white font-extrabold tracking-widest hover:bg-pink-900 transition block text-center">
+                    CADASTRAR UTILIZADOR
+                </a>
+            </form>
+        </div>
+        
+        <div class="w-full md:w-1/2 bg-black flex items-center justify-center p-12">
+            <img alt="Logo Dondoca" class="h-80" src="{{ url_for('static', filename='img/logo_donas.png') }}" />
+        </div>
+    </div>
+</body>
+</html>

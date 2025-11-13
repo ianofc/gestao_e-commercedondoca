@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Editar {{ funcionario.username }} - {{ super() }}{% endblock %}
+
+{% block content %}
+<h2 class="text-3xl font-bold mb-6 text-yellow-700">
+    ✏️ Editar Utilizador: <span class="text-gray-800">{{ funcionario.username }}</span>
+</h2>
+
+<form method="POST" class="bg-white p-6 rounded-lg shadow-xl max-w-lg mx-auto">
+    {{ form.hidden_tag() }}
+    
+    <div class="mb-4">
+        <label class="block mb-2 font-bold text-gray-700">{{ form.username.label }}<span class="text-red-500">*</span>:</label>
+        {{ form.username(class="border p-2 rounded w-full") }}
+        {% for error in form.username.errors %}<span class="text-red-500 text-sm block">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="mb-6">
+        <label class="block mb-2 font-bold text-gray-700">{{ form.role.label }}:</label>
+        {{ form.role(class="border p-2 rounded w-full") }}
+        {% for error in form.role.errors %}<span class="text-red-500 text-sm block">{{ error }}</span>{% endfor %}
+    </div>
+
+    <div class="flex items-center justify-between mt-6">
+        {{ form.submit(value="Salvar Alterações", class="bg-blue-600 text-white p-3 rounded-lg shadow-md hover:bg-blue-700 transition duration-150 font-semibold cursor-pointer") }}
+        <a href="{{ url_for('funcionarios') }}" class="text-gray-600 hover:text-gray-800 border border-gray-300 p-3 rounded-lg transition duration-150">
+            Cancelar
+        </a>
+    </div>
+</form>
+{% endblock %}

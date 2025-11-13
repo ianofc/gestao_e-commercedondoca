@@ -1,0 +1,12 @@
+/* static/css/style.css */
+
+/* Este ficheiro pode ser usado para adicionar estilos CSS personalizados 
+   que o Tailwind não cubra.
+   Por agora, podemos usá-lo para importar as fontes.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+}
