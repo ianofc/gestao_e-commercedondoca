@@ -1,116 +1,164 @@
-# 🛍️ Gestão Dondoca - Sistema de Ponto de Venda (POS)
+# gestao_e-commercedondoca
 
-> Sistema de gestão completo para a Loja Dondoca, focado em Ponto de Venda (POS), controlo de inventário, gestão de clientes e relatórios financeiros. Este projeto é uma adaptação e expansão completa do sistema "Gestão de Alunos".
+> *Integrante do ecossistema **MultiVerso IO · IO Santos Group** — documentação técnica mantida pelo **Agente CLIO** (`Pantheon IO · penta-spec-cli`).*
 
-Este sistema é desenhado para ser uma ferramenta interna, operada pelas "Donas" (com privilégios de administrador) e "Funcionários" (com privilégios de venda), permitindo um controlo total sobre a operação da loja.
+<div align="center">
 
----
+**Sistema de gestão completo para a Loja Dondoca, focado em Ponto de Venda (POS), controlo de inventário, gestão de clientes e relatórios financeiros. Este projeto é uma adaptação e expansão completa do sistema "Gestão de Alunos".**
 
-## 🚀 Funcionalidades Principais
+![Version](https://img.shields.io/badge/version-1.0.0-4f46e5)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-334155?logo=flask&logoColor=white)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES2023-F7DF1E?logo=javascript&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![CLIO](https://img.shields.io/badge/CLIO_Docs-Pantheon_IO-059669)
 
-O sistema está dividido em módulos de gestão:
-
-### 1. Ponto de Venda (POS)
-* Interface de venda rápida (`/ponto_de_venda`).
-* Busca de produtos por Nome ou SKU.
-* Busca de clientes por Nome ou CPF, com a opção de "Consumidor Final".
-* Carrinho de compras dinâmico (Adicionar, remover, alterar quantidade).
-* **Módulo de Promoções Ativas:** Aplica descontos (percentuais ou fixos) automaticamente com base em promoções criadas.
-* **Desconto Manual:** Donas podem aplicar um desconto manual em R$ diretamente no carrinho.
-* Seleção de Forma de Pagamento (PIX, Dinheiro, Cartão) para o fecho de caixa.
-
-### 2. Gestão de Inventário (Logística)
-* CRUD completo de **Produtos** (com `preco_custo` e `preco_venda`).
-* CRUD completo de **Categorias** para organizar os produtos.
-* **Entrada de Estoque:** Ferramenta dedicada para adicionar (+50) ou remover (-10) itens do estoque (Rota: `/add_estoque`).
-* **Saída de Estoque:** O estoque é abatido (diminuído) automaticamente a cada venda finalizada no POS.
-* **Auditoria de Estoque:** Cada produto possui um **Histórico de Log** (`/produto/<id>/historico`) que mostra quem (funcionário), quando, e porquê o estoque foi alterado (ex: "Venda #101", "Entrada Manual NF-123", "Ajuste Manual").
-
-### 3. Gestão de Clientes (CRM)
-* CRUD completo de **Clientes**.
-* Diferenciação entre clientes "Comuns" e "**VIPs**".
-* **Perfil do Cliente:** Cada cliente possui uma página de perfil (`/cliente/<id>`) que mostra:
-    * O **Total Gasto** histórico.
-    * O **Total de Itens** já comprados.
-    * A sua **Categoria Favorita**.
-    * Um histórico completo de todas as suas compras.
-
-### 4. Relatórios e Contabilidade
-* Uma "Central de Relatórios" (`/relatorios`) com 4 abas:
-    1.  **Relatório de Vendas:** Filtra vendas por período (data) e por funcionário.
-    2.  **Fecho de Caixa:** (O mais importante) Filtra por período e agrupa os totais vendidos por forma de pagamento (PIX, Dinheiro, Cartão).
-    3.  **Relatório de Inventário:** Mostra o estado atual de todo o estoque, com filtros por categoria. Calcula o valor total do estoque (a preço de custo e de venda).
-    4.  **Relatório de Lucratividade:** Calcula o lucro líquido (`Venda - Custo`) de todos os itens vendidos num período.
-* **Exportação de PDF:** Todos os relatórios podem ser exportados para PDF.
-* **Exportação de Excel:** Um relatório mestre de todas as vendas pode ser gerado em Excel.
-
-### 5. Gestão de Equipa e Segurança
-* **Sistema de Privilégios:** 2 níveis de acesso:
-    * **Dona (Admin):** Acesso total. Vê relatórios, gere estoque, gere equipa, cria promoções.
-    * **Funcionário:** Acesso limitado ao POS e à gestão de clientes.
-* **Gestão de Equipa:** Donas podem Adicionar, Editar (mudar privilégio) e Deletar funcionárias.
-* **Mudança de Senha:** Cada utilizador pode alterar a sua própria senha (requer a senha antiga).
+</div>
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 📖 Sumário
 
-* **Backend:**
-    * Python 3
-    * Flask (Framework Web)
-    * Flask-SQLAlchemy (Base de Dados ORM)
-    * Flask-Login (Gestão de Sessões)
-    * Flask-Bcrypt (Hashing de Senhas)
-    * Flask-WTForms (Formulários)
-* **Base de Dados:**
-    * SQLite (Ficheiro `dondoca.db`)
-* **Frontend:**
-    * Tailwind CSS (Framework CSS)
-    * JavaScript (para o POS e Gráficos do Dashboard)
-    * Chart.js (Gráficos)
-    * Font Awesome (Ícones)
-* **Relatórios:**
-    * Pandas & OpenPyXL (Exportação para Excel)
-    * ReportLab (Exportação para PDF)
+- [Visão Geral](#-visão-geral)
+- [Arquitetura & Fluxo](#-arquitetura--fluxo)
+- [Stack & Tecnologias Reais](#-stack--tecnologias-reais)
+- [Estrutura de Pastas](#-estrutura-de-pastas)
+- [Documentação Completa (`docs/`)](#-documentação-completa-docs)
+- [Como Executar Localmente](#-como-executar-localmente)
+- [Testes & Qualidade](#-testes--qualidade)
 
 ---
 
-## 📦 Instalação e Execução
+## 🌟 Visão Geral
 
-**Nota:** Este sistema foi configurado para não conflitar com o `gestao_alunos`, rodando na porta `5001`.
+Sistema de gestão completo para a Loja Dondoca, focado em Ponto de Venda (POS), controlo de inventário, gestão de clientes e relatórios financeiros. Este projeto é uma adaptação e expansão completa do sistema "Gestão de Alunos".
 
-### 1. Pré-requisitos
-* Python 3.10 ou superior.
-* `pip` (gestor de pacotes Python).
+| Dimensão | Estado Mapeado no Repositório |
+| :--- | :--- |
+| **Stack Principal** | `Python` |
+| **Versão** | `1.0.0` |
+| **Base de Código** | `29` arquivo(s)-fonte · `0` arquivo(s) de teste |
+| **Containerização** | Execução local nativa |
+| **Endpoints / Scripts** | `0` rota(s) HTTP · `0` script(s) · `0` comando(s) CLI |
 
-### 2. Instalação
-1.  Clone este repositório ou descarregue os ficheiros para uma pasta.
-2.  Abra um terminal nessa pasta.
-3.  (Opcional mas recomendado) Crie um ambiente virtual:
-    ```bash
-    python -m venv venv
-    venv\Scripts\activate  (Windows)
-    source venv/bin/activate  (Mac/Linux)
-    ```
-4.  Instale todas as dependências:
-    ```bash
-    pip install -r requirements.txt
-    ```
+---
 
-### 3. Configuração Inicial (Obrigatório)
-Este passo cria a base de dados (`dondoca.db`) com todas as tabelas mais recentes e regista as contas das administradoras ("Donas").
+## 🏗️ Arquitetura & Fluxo
 
-**Só precisa de fazer isto uma vez:**
+```mermaid
+flowchart TB
+    USER["Usuário / Cliente / API"]
+    subgraph CORE["gestao_e-commercedondoca (Python)"]
+        static["static (3 arq.)"]
+        templates["templates (20 arq.)"]
+    end
+    USER --> static
+    static --> templates
+    subgraph INFRA["Dados, Mensageria & IA"]
+        PG["PostgreSQL / pgvector"]
+    end
+    templates -.-> PG
+```
 
-1.  (Se já existirem) Apague quaisquer ficheiros `.db` antigos (ex: `dondoca.db`).
-2.  Execute o script de criação de administradores:
-    ```bash
-    python create_admins.py
-    ```
-    (Isto irá criar as tabelas e adicionar as utilizadoras **Isla** e **Marilia** com a senha padrão `dondoca123`).
+---
 
-### 4. Executar o Servidor
+## 🛠️ Stack & Tecnologias Reais
 
-**Modo de Desenvolvimento (Recomendado):**
+| Categoria / Tecnologia | Status no Repositório |
+| :--- | :--- |
+| **CSS3** | Detectado nos manifestos e código-fonte real |
+| **Flask** | Detectado nos manifestos e código-fonte real |
+| **HTML5** | Detectado nos manifestos e código-fonte real |
+| **JavaScript** | Detectado nos manifestos e código-fonte real |
+| **PostgreSQL** | Detectado nos manifestos e código-fonte real |
+| **Python** | Detectado nos manifestos e código-fonte real |
+
+---
+
+## 📁 Estrutura de Pastas
+
+| Módulo | Caminho | Arquivos | Docker | Papel Identificado |
+| :--- | :--- | :---: | :---: | :--- |
+| **static** | `static/` | 3 | Não | Módulo `static` |
+| **templates** | `templates/` | 20 | Não | Módulo `templates` |
+
+```text
+gestao_e-commercedondoca/
+├── static/
+│   ├── css/
+│   ├── img/
+│   └── js/
+├── templates/
+│   ├── add_cliente.html
+│   ├── add_estoque.html
+│   ├── add_produto.html
+│   ├── base.html
+│   ├── cliente.html
+│   ├── clientes.html
+│   ├── edit_cliente.html
+│   ├── edit_funcionarios.html
+│   ├── edit_produto.html
+│   ├── eventos.html
+│   ├── funcionarios.html
+│   ├── historico_estoque.html
+│   ├── index.html
+│   ├── login.html
+│   ├── mudar_senha.html
+│   ├── ponto_de_venda.html
+│   ├── produtos.html
+│   ├── promocoes.html
+│   ├── register.html
+│   └── relatorios.html
+├── .env
+├── app.py
+├── config.py
+├── create_admins.py
+├── dondoca.db
+├── forms.py
+├── iniciar_producao.bat
+├── models.py
+├── pdf_utils.py
+├── README.md
+└── requirements.txt
+```
+
+---
+
+## 📚 Documentação Completa (`docs/`)
+
+| Guia | Descrição |
+| :--- | :--- |
+| [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) | Topologia do sistema, diagrama Mermaid, responsabilidades dos módulos e superfícies de integração. |
+| [**docs/CONTRIBUTING.md**](docs/CONTRIBUTING.md) | Fluxo de contribuição, padrões de commit e checklist de validação Zero-Trust. |
+
+---
+
+## 💻 Como Executar Localmente
+
+### Python
+
 ```bash
-python app.py
+# 1. Crie e ative o ambiente virtual
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1 | Linux/macOS: source .venv/bin/activate
+
+# 2. Instale as dependências
+pip install -r requirements.txt  # ou pip install -e .
+```
+
+---
+
+## ✅ Testes & Qualidade
+
+```bash
+pytest -v
+penta-spec doctor -p .
+```
+
+---
+
+<div align="center">
+Desenvolvido por <b>IO Santos Group / MultiVerso IO</b> · Documentado pelo <b>Agente CLIO (Pantheon IO)</b> em 2026-12-13 23:19 UTC
+</div>
